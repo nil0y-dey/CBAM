@@ -3,9 +3,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24486312.svg)](https://doi.org/10.5281/zenodo.24486312)
 
 Data and code for the paper *"Verify or Default: Optimal Emissions Verification in
-Multi-Tier Supply Chains under the EU Carbon Border Adjustment Mechanism"* by
-Niloy Dey (Department of Industrial and Production Engineering, Shahjalal University
-of Science and Technology, Bangladesh). The repository reproduces every number,
+Multi-Tier Supply Chains under the EU Carbon Border Adjustment Mechanism"*. The repository reproduces every number,
 table and figure in the paper and its online supplement.
 
 ## Summary
@@ -38,7 +36,7 @@ Türkiye (T3) and aluminium structures from China (T4).
 Requires Python 3.10 or later.
 
 ```bash
-git clone https://github.com/nil0y-dey/CBAM.git
+git clone https://github.com/*********/CBAM.git
 cd CBAM
 pip install -r requirements.txt
 ```
@@ -156,7 +154,7 @@ Lei et al. (2023, *Nature*) and Eurostat Comext trade data.
 
 Please cite the paper and this archive:
 
-> Dey, N. (2026). *CBAM: data and code for "Verify or Default"* [Software].
+>  *CBAM: data and code for "Verify or Default"* [Software].
 > Zenodo. https://doi.org/10.5281/zenodo.24486312
 
 Machine-readable metadata are in `CITATION.cff`. Please also cite the original data
