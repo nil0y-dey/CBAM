@@ -72,6 +72,7 @@ python make_extra_results.py
 python regime_map.py
 python m2_deferred_and_breakeven.py
 python scalability.py
+python m2_rule_benchmark.py      # about 10 minutes
 
 # 4. Tables and figures of the paper -> paper/tables/ and paper/figures/
 python make_figures_tables.py
@@ -92,7 +93,8 @@ times reported in the scalability tests, which depend on the machine.
 | Start years (Table 5, Figure 6; Tables S4, S6) | `scripts/run_m1.py`, `paper/code/make_extra_results.py` | `Data/results/m1_*.csv`, `paper/results_extra/protocol_m1.csv`, `m1_start_curves.csv`, `t2_yearly_*.csv` |
 | Verifier slots and the deadline (Table 6, Figure 7; Tables S5, S7) | `scripts/run_m2.py`, `paper/code/m2_deferred_and_breakeven.py` | `Data/results/m2_*.csv`, `paper/results_extra/m2_deferred.csv` |
 | Break-even costs and volumes (Table S3) | `paper/code/m2_deferred_and_breakeven.py` | `paper/results_extra/breakeven.csv` |
-| Tests on random chains (Section 6.7; Tables S8–S9) | `paper/code/scalability.py` | `paper/results_extra/scal_*.csv` |
+| Run times and larger random chains (Section 6.8; Table 8) | `paper/code/scalability.py` | `paper/results_extra/scal_*.csv` |
+| Scheduling rules against the optimum, which constraint binds (Section 6.8; Tables 7, 9; Table S9) | `paper/code/m2_rule_benchmark.py` | `paper/results_extra/m2_benchmark_exact.csv`, `m2_bench_large.csv`, `m2_binding_map.csv` |
 
 `paper/code/make_figures_tables.py` turns these files into the paper's tables and
 figures. Section, table and figure numbers refer to the paper and its online supplement.
