@@ -1,7 +1,5 @@
 # Verify or Default: Optimal Emissions Verification in Multi-Tier Supply Chains under the EU CBAM
 
-
-
 Data and code for the paper *"Verify or Default: Optimal Emissions Verification in
 Multi-Tier Supply Chains under the EU Carbon Border Adjustment Mechanism"*. The repository reproduces every number,
 table and figure in the paper and its online supplement.
@@ -35,9 +33,10 @@ Türkiye (T3) and aluminium structures from China (T4).
 
 Requires Python 3.10 or later.
 
+Download the repository as a zip file (on the anonymous review page, use the download
+option), unzip it and open a terminal in the unzipped folder:
+
 ```bash
-git clone https://github.com/*********/CBAM.git
-cd CBAM
 pip install -r requirements.txt
 ```
 
@@ -149,8 +148,6 @@ licence and use: the EU default values and benchmarks (Implementing Regulations 
 2025/2620 and 2025/2621, as corrected), the JRC report on default emission intensities,
 the Global Energy Monitor Global Iron and Steel Tracker, plant-level emissions from
 Lei et al. (2023, *Nature*) and Eurostat Comext trade data.
-
-
 
 ## Licence
 
