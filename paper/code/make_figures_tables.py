@@ -1,5 +1,8 @@
 """
-Paper figures (PDF) and LaTeX table bodies from Data/ and ../results_extra.
+Figures (PDF) and LaTeX table bodies of the paper and its supplement, from Data/ and ../results_extra.
+
+Main paper: fig_unlock.pdf (Figure 3), fig_india.pdf (Figure 4), paper_table3.tex to paper_table6.tex.
+Supplement: fig_m0_by_year (S1), fig_withhold (S2), fig_m1_start (S3), fig_m2 (S4), fig_regime (S5), tab_*.tex.
 
 Run from paper/code: python3 make_figures_tables.py [path/to/repo]
 """
@@ -31,7 +34,7 @@ from cbam_verify import m0                     # noqa: E402
 
 YEARS = list(range(2026, 2035))
 TREE_IDS = ["T1", "T2", "T3", "T4"]
-SHORT = {"T1": "T1 China steel", "T2": "T2 India steel", "T3": "T3 Türkiye steel", "T4": "T4 China aluminium"}
+SHORT = {"T1": "Chinese steel", "T2": "Indian steel", "T3": "Turkish steel", "T4": "Chinese aluminium"}
 
 # style
 INK, INK2, MUTED, GRID, AXIS = "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#c3c2b7"
@@ -97,7 +100,7 @@ for ax, tid in zip(axes, TREE_IDS):
     ax.set_ylim(bottom=0)
     ax.margins(x=0.04)
 axes[0].set_ylabel("Net saving (€ million per year)")
-handles = [Line2D([], [], color=C1, marker="o", ms=MS, **RING, label="Commitment (M0)"),
+handles = [Line2D([], [], color=C1, marker="o", ms=MS, **RING, label="Commitment"),
            Line2D([], [], color=C2, marker="s", ms=MS * 0.9, **RING, label="Commitment, no withholding"),
            Line2D([], [], color=C3, marker="^", ms=MS, **RING, label="Deferred declaration"),
            Line2D([], [], color=MUTED, lw=1.0, ls=(0, (4, 2)), label="Full-information bound")]
@@ -132,12 +135,12 @@ for cv, col in zip([0.10, 0.25, 0.40], [ORD4[0], ORD4[2], ORD4[3]]):
 ax1.axvline(kstar, color=MUTED, lw=0.7, zorder=0)
 ax1.text(kstar - 0.06, 0.95, r"$k^{\ast}$", ha="right", va="center", color=INK2, fontsize=8)
 ax1.plot([k_dri], [omega(k_dri, 0.25) / 1e6], marker="o", ms=MS + 1, color=ORD4[2], **RING, zorder=5)
-ax1.annotate("DRI plant (T2, 2030)", xy=(k_dri, omega(k_dri, 0.25) / 1e6),
-             xytext=(2.05, 2.35), color=INK2, fontsize=6.8, ha="left",
+ax1.annotate("DRI plant (Indian chain, 2030)", xy=(k_dri, omega(k_dri, 0.25) / 1e6),
+             xytext=(5.6, 1.75), color=INK2, fontsize=6.8, ha="left",
              arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.6, shrinkA=2, shrinkB=3))
 ax1.set_xlabel(r"Use threshold $k$ (t CO$_2$e per t of DRI)")
 ax1.set_ylabel("Value of withholding (€ million)")
-ax1.set_title("(a) Value of the withhold option at one node", loc="left", pad=3)
+ax1.set_title("(a) Value of withholding at one plant", loc="left", pad=3)
 ax1.set_ylim(bottom=0)
 ax1.legend(loc="upper right", handlelength=1.6)
 for tid in TREE_IDS:
@@ -146,8 +149,8 @@ for tid in TREE_IDS:
     ax2.plot(b.year, share, color=TREE_COLOR[tid], marker=TREE_MARK[tid], ms=MS * (0.85 if tid == "T4" else 1),
              **RING, label=SHORT[tid])
 ax2.set_xlabel("Compliance year")
-ax2.set_ylabel("Share of the M0 value (%)")
-ax2.set_title("(b) Value of withholding as a share of the M0 value", loc="left", pad=3)
+ax2.set_ylabel("Share of the commitment value (%)")
+ax2.set_title("(b) Share of the value under commitment", loc="left", pad=3)
 ax2.set_ylim(0, 105)
 ax2.set_xticks([2026, 2028, 2030, 2032, 2034])
 ax2.legend(loc="center left", bbox_to_anchor=(0.0, 0.62), handlelength=1.6)
@@ -162,17 +165,17 @@ for tid in TREE_IDS:
              ms=MS * (0.85 if tid == "T4" else 1), **RING, label=SHORT[tid])
 ax1.set_ylim(0, 108)
 ax1.set_xticks([2026, 2028, 2030, 2032, 2034])
-ax1.set_xlabel("Start year of verification at the root")
+ax1.set_xlabel("Start year of the exporter's plant")
 ax1.set_ylabel("Present value, % of the best start year")
-ax1.set_title("(a) M1: value of each start year", loc="left", pad=3)
+ax1.set_title("(a) Value of each start year, commitment", loc="left", pad=3)
 ax1.legend(loc="lower left", handlelength=1.6)
 c2 = curves[curves.tree == "T2"].sort_values("start_year")
 s_curve = c2.pv_no_withholding.to_numpy(float) / 1e6
 w_curve = c2.pv_m1.to_numpy(float) / 1e6
 flex = c2.pv_yearly_choice.to_numpy(float) / 1e6
 for curve, col, mk, lab in ((s_curve, C2, "s", "Commitment, no withholding"),
-                            (w_curve, C1, "o", "Commitment (M1)"),
-                            (flex, C3, "^", "Deferred (yearly choice)")):
+                            (w_curve, C1, "o", "Commitment"),
+                            (flex, C3, "^", "Deferred declaration")):
     ax2.plot(YEARS, curve, color=col, marker=mk, ms=MS, **RING, label=lab)
     j = int(np.argmax(curve))
     ax2.plot([YEARS[j]], [curve[j]], marker=mk, ms=MS + 2.5, color=col, markeredgecolor=INK, markeredgewidth=0.7,
@@ -181,7 +184,7 @@ ax2.axhline(0, color=AXIS, lw=0.6)
 ax2.set_xticks([2026, 2028, 2030, 2032, 2034])
 ax2.set_xlabel("Earliest start year of verification")
 ax2.set_ylabel("Present value (€ million, 2026)")
-ax2.set_title("(b) T2 India steel under three rules", loc="left", pad=3)
+ax2.set_title("(b) Indian steel chain", loc="left", pad=3)
 ax2.set_ylim(-5.5, 12.8)
 ax2.legend(loc="lower right", handlelength=1.6)
 fig.tight_layout(w_pad=1.2)
@@ -214,9 +217,9 @@ for col, tid in enumerate(TREE_IDS):
     ax.set_ylim(0, 115)
     ax.set_xticks(WS)
     ax.set_xlabel("Window W (weeks)")
-axes[0, 0].set_ylabel("Optimal value, % of M0")
-axes[1, 0].set_ylabel("Value with K = 2, % of M0")
-axes[0, 3].legend(loc="lower right", handlelength=1.4, title="Slots", title_fontsize=7)
+axes[0, 0].set_ylabel("Best schedule, % of value\nwithout limits")
+axes[1, 0].set_ylabel("Two verifiers, % of value\nwithout limits")
+axes[0, 3].legend(loc="lower right", handlelength=1.4, title="Verifiers", title_fontsize=7)
 axes[1, 3].legend(loc="lower right", handlelength=1.4)
 fig.tight_layout(h_pad=0.8, w_pad=0.5)
 save(fig, "fig_m2.pdf")
@@ -245,7 +248,7 @@ cmap.set_bad("#ffffff")
 norm = BoundaryNorm(bounds, cmap.N)
 ea = np.concatenate([[A_[0] - 0.0625], (A_[:-1] + A_[1:]) / 2, [A_[-1] + 0.0625]])
 eb = np.concatenate([[B_[0] - 0.0625], (B_[:-1] + B_[1:]) / 2, [B_[-1] + 0.0625]])
-titles = ["(a) Loss of the myopic rule", "(b) Value of withholding", "(c) Value of deferred declaration"]
+titles = ["(a) Loss of stand-alone rule", "(b) Value of withholding", "(c) Value of deferring"]
 fig, axes = plt.subplots(1, 3, figsize=(6.6, 2.55), sharey=True)
 for ax, s, title in zip(axes, shares, titles):
     pc = ax.pcolormesh(ea, eb, s, cmap=cmap, norm=norm, shading="flat", rasterized=True)
@@ -264,12 +267,12 @@ for ax, s, title in zip(axes, shares, titles):
     ax.set_ylim(eb[0], eb[-1])
     ax.grid(False)
     ax.set_xticks([-2, 0, 2, 4, 6])
-    ax.set_xlabel("Supplier's margin $a$ (SDs)")
-axes[0].set_ylabel("Root's unlocking cost $b$ (supplier SDs)")
+    ax.set_xlabel("Supplier's margin $x$ (SDs)")
+axes[0].set_ylabel("Unlocking cost $y$ (SDs)")
 lab = {"T1": (0.12, 0.10), "T2": (0.15, 0.10), "T3": (0.12, -0.28)}
 for tid, (dx, dy) in lab.items():
     p = rpoints[(rpoints.tree == tid) & (rpoints.year == 2026)].iloc[0]
-    axes[1].text(p.a + dx, p.b + dy, tid, fontsize=6.5, color=INK, zorder=6)
+    axes[1].text(p.a + dx, p.b + dy, {"T1": "China", "T2": "India", "T3": "Türkiye"}[tid], fontsize=6.5, color=INK, zorder=6)
 axes[0].text(-1.85, 2.75, "no value", fontsize=6.3, color=INK2, va="center")
 cb = fig.colorbar(pc, ax=axes, orientation="vertical", fraction=0.025, pad=0.015, ticks=bounds[:-1] + [100])
 cb.ax.set_yticklabels(["0", "1", "5", "10", "25", "50", "100"])
@@ -277,6 +280,62 @@ cb.ax.tick_params(labelsize=6.5, length=2)
 cb.set_label("% of the value under deferred declaration", fontsize=6.8, color=INK2)
 cb.outline.set_linewidth(0.4)
 save(fig, "fig_regime.pdf")
+
+# Figure: expected yearly gain of each plant (unlocking)
+PLANT = {"T1": [("R", "Re-roller\n(exporter)"), ("M1", "Mill 1"), ("M2", "Mill 2")],
+         "T3": [("R", "Re-roller\n(exporter)"), ("EAF", "EAF mill"), ("BF", "BF-BOF\nmill")],
+         "T2": [("R", "Billet maker\n(exporter)"), ("DRI", "DRI plant"), ("PEL", "Pellets"), ("PIG", "Pig iron")],
+         "T4": [("R", "Fabricator\n(exporter)"), ("PRI", "Primary\nsmelter"), ("SEC", "Remelter")]}
+fig, axes = plt.subplots(2, 2, figsize=(6.6, 3.7), sharex=True)
+for ax, (tid, yr) in zip(axes.flat, [("T1", 2026), ("T3", 2026), ("T2", 2030), ("T4", 2026)]):
+    q = m0p[(m0p.tree == tid) & (m0p.year == yr)].set_index("node").own_expected_gain_eur / 1e6
+    vals = [float(q[k]) for k, _ in PLANT[tid]]
+    ypos = np.arange(len(vals))
+    ax.barh(ypos, vals, height=0.6, color=[C2 if v < 0 else C1 for v in vals], zorder=2)
+    for yy, v in zip(ypos, vals):
+        ax.text(v + (0.07 if v >= 0 else -0.07), yy, f"{v:+.2f}".replace("-", "\u2212"), va="center",
+                ha="left" if v >= 0 else "right", color=INK, fontsize=7)
+    ax.axvline(0, color=INK2, lw=0.8, zorder=3)
+    ax.set_yticks(ypos)
+    ax.set_yticklabels([lab for _, lab in PLANT[tid]])
+    ax.invert_yaxis()
+    ax.set_xlim(-3.4, 4.3)
+    ax.grid(axis="y", visible=False)
+    ax.set_title(f"{SHORT[tid]}, {yr}", loc="left", pad=3)
+for ax in axes[1]:
+    ax.set_xlabel("Own expected gain (€ million per year)")
+fig.tight_layout(w_pad=1.4, h_pad=1.0)
+save(fig, "fig_unlock.pdf")
+
+# Figure: Indian chain, value by year and by start year
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.6, 2.75))
+p = pm0[pm0.tree == "T2"].sort_values("year")
+ax1.plot(p.year, p.full_info_bound / 1e6, color=MUTED, lw=1.0, ls=(0, (4, 2)), zorder=1)
+for ax, xs, series in ((ax1, p.year, (p.value_static / 1e6, p.value_commitment / 1e6, p.value_deferred / 1e6)),
+                       (ax2, YEARS, (s_curve, w_curve, flex))):
+    for v, col, mk in zip(series, (C2, C1, C3), ("s", "o", "^")):
+        ax.plot(xs, v, color=col, marker=mk, ms=MS, **RING, zorder=3)
+        if ax is ax2:
+            j = int(np.argmax(np.asarray(v)))
+            ax.plot([YEARS[j]], [np.asarray(v)[j]], marker=mk, ms=MS + 3, color=col, markeredgecolor=INK,
+                    markeredgewidth=0.8, zorder=6)
+    ax.set_xticks([2026, 2028, 2030, 2032, 2034])
+ax1.set_ylim(-0.1, 3.5)
+ax2.axhline(0, color=AXIS, lw=0.6)
+ax2.set_ylim(-4, 12)
+ax1.set_xlabel("Compliance year")
+ax1.set_ylabel("Net saving (€ million per year)")
+ax1.set_title("(a) One year at a time", loc="left", pad=3)
+ax2.set_xlabel("Year verification starts")
+ax2.set_ylabel("Present value (€ million)")
+ax2.set_title("(b) All years, by start year", loc="left", pad=3)
+handles = [Line2D([], [], color=C3, marker="^", ms=MS, **RING, label="Deferred declaration"),
+           Line2D([], [], color=C1, marker="o", ms=MS, **RING, label="Commitment"),
+           Line2D([], [], color=C2, marker="s", ms=MS, **RING, label="Commitment, no withholding"),
+           Line2D([], [], color=MUTED, lw=1.0, ls=(0, (4, 2)), label="Full information (a)")]
+fig.legend(handles=handles, loc="upper center", ncol=4, bbox_to_anchor=(0.5, 1.07), handlelength=2.0, columnspacing=1.4)
+fig.tight_layout(w_pad=1.6)
+save(fig, "fig_india.pdf")
 
 # Tables
 
@@ -489,6 +548,50 @@ for W in (13, 26, 39, None):
     lines.append(f"{lab} & {len(s)} & " + " & ".join(f"{f(s[c]):.1f}" for c in ("spec", "seq")
                                                     for f in (np.median, lambda x: np.quantile(x, 0.9), np.mean)) + " \\\\")
 write_tab("tab_scal.tex", "\n".join(lines) + "\n")
+# Main paper, Tables 3-6
+lines = []
+for tid in TREE_IDS:
+    for y in (2026, 2030):
+        b = m0b[(m0b.tree == tid) & (m0b.year == y)].iloc[0]
+        p = pm0[(pm0.tree == tid) & (pm0.year == y)].iloc[0]
+        lines.append(f"{SHORT[tid] if y == 2026 else ''} & {y} & {b.certs_per_t_defaults:.2f} & {b.certs_per_t_m0:.2f} & "
+                     f"{m(b.value_myopic)} & {m(b.value_static)} & {m(b.value_m0)} & {m(p.value_deferred)} & "
+                     f"{m(p.full_info_bound)} \\\\")
+    if tid != "T4":
+        lines.append("\\addlinespace")
+write_tab("paper_table3.tex", "\n".join(lines) + "\n")
+
+lines = []
+for tid in TREE_IDS:
+    c = curves[curves.tree == tid].set_index("start_year")
+    b = m1b[m1b.tree == tid].iloc[0]
+    p = pm1[pm1.tree == tid].iloc[0]
+    lines.append(f"{SHORT[tid]} & {m(b.pv_no_withholding)} & {c.pv_no_withholding.idxmax()} & {m(b.pv_m1)} & "
+                 f"{c.pv_m1.idxmax()} & {m(p.pv_yearly_choice)} & {int(p.first_verification_year_yearly_choice)} \\\\")
+write_tab("paper_table4.tex", "\n".join(lines) + "\n")
+
+lines = []
+for tid in TREE_IDS:
+    yr = 2030 if tid == "T2" else 2026
+    g = m2g[(m2g.tree == tid) & (m2g.year == yr) & (m2g.duration_scale == 1.0)].set_index(["slots", "window_weeks"])
+
+    def kept(K, W, col="value_optimal"):
+        return pct(100 * g.loc[(K, W), col] / g.loc[(K, W), "value_m0_no_limits"])
+    lines.append(f"{SHORT[tid]} ({yr}) & {kept(2, 39)} & {kept(2, 26)} & {kept(2, 13)} & {kept(4, 13)} & "
+                 f"{kept(2, 13, 'value_speculative')} & {kept(2, 13, 'value_sequential')} \\\\")
+write_tab("paper_table5.tex", "\n".join(lines) + "\n")
+
+bench = pd.read_csv(os.path.join(EXTRA, "m2_benchmark_exact.csv"))   # m2_rule_benchmark.py
+lines = []
+for lab_, col in (("by value per week (the parallel rule)", "parallel (paper)"), ("by value", "parallel, value order"),
+                  ("tier by tier from the exporter", "parallel, top-down"), ("in random order", "parallel, random order"),
+                  ("the sequential rule", "sequential"),
+                  ("all plants, largest own saving per week first", "greedy own-value index"),
+                  ("the stand-alone rule", "myopic set")):
+    gap = 100 * (bench.v_opt - bench[col]) / bench.v_opt
+    lines.append(f"\\quad {lab_} & {gap.median():.1f} & {gap.mean():.1f} & {100 * (gap <= 1).mean():.1f} \\\\")
+write_tab("paper_table6.tex", "\n".join(lines) + "\n")
+
 L = slarge.copy()
 L["spec"] = 100 * L.value_speculative / L.value_m0
 L["seq"] = 100 * L.value_sequential / L.value_m0
