@@ -13,21 +13,41 @@ values apply, marked up by 10% in 2026, 20% in 2027 and 30% from 2028. A default
 any step of the supply chain covers, and so blocks, the actual values of everything
 upstream of it.
 
-The paper models an exporter's choice of which installations in its supply chain to
+The paper models an exporter's choice of which plants in its supply chain to
 have verified, in what order, from which year and with how many verifiers. Each model
-is studied under two declaration protocols: **commitment**, where the exporter decides
+is studied under two ways of declaring: **commitment**, where the exporter decides
 whether to use each result as it arrives, and **deferred declaration**, where it chooses
 the declared data once all results are in.
 
 | Model | Question | Method |
 |---|---|---|
-| M0 | Which installations to verify in one compliance year | Closed-form tree recursion (commitment); dynamic program (deferred declaration) |
-| M1 | When to start verifying each installation, 2026–2034 | Recursion over start years (commitment); dynamic program over years (deferred declaration) |
-| M2 | What limited verifier slots and the declaration deadline cost | Exact dynamic program over installation statuses; simple scheduling rules |
+| M0 | Which plants to verify in one compliance year | Closed-form tree recursion (commitment); dynamic program (deferred declaration) |
+| M1 | When to start verifying each plant, 2026–2034 | Recursion over start years (commitment); dynamic program over years (deferred declaration) |
+| M2 | What a limited number of verifiers and the declaration deadline cost | Exact dynamic program over plant statuses; simple scheduling rules |
 
 The models are calibrated to the 2026 EU default values and benchmarks for four supply
 chains: coated steel from China (T1), billets from India (T2), coated steel from
 Türkiye (T3) and aluminium structures from China (T4).
+
+## Names in the paper and in the code
+
+The paper uses plain names; the code and the CSV files use short codes.
+
+| Paper | Code and data files |
+|---|---|
+| One-year model | M0 |
+| Multi-year model | M1 |
+| Scheduling model (limited verifiers and a deadline) | M2 |
+| Chinese steel, Indian steel, Turkish steel, Chinese aluminium | T1, T2, T3, T4 |
+| Mill 1 and Mill 2 of the Chinese steel chain | nodes `M1` and `M2` of T1 |
+| The exporter's plant | node `R` (root) |
+| Plant | installation, node |
+| Stand-alone rule | `myopic` |
+| Commitment, no withholding | `static`, `no_withholding` |
+| Deferred declaration over several years | `yearly_choice` |
+| Parallel rule | `speculative` |
+| Number of verifiers | `slots` |
+| Supplier's margin *x* and unlocking cost *y* (regime map) | `a` and `b` |
 
 ## Quick start
 
@@ -83,15 +103,18 @@ times reported in the scalability tests, which depend on the machine.
 
 | In the paper | Produced by | Output files |
 |---|---|---|
-| Calibrated chains (Figure 2, Table 2; Tables S1–S2) | `scripts/build_trees.py` | `Data/trees/`, `Data/parameters/` |
-| One compliance year (Table 3, Figures 3–4) | `scripts/run_m0.py`, `paper/code/make_extra_results.py` | `Data/results/m0_*.csv`, `paper/results_extra/protocol_m0.csv`, `withhold_distance.csv` |
-| Commitment versus deferred declaration (Table 4) | `paper/code/make_extra_results.py` | `paper/results_extra/protocol_m0.csv` |
-| Regime map (Figure 5) | `paper/code/regime_map.py` | `paper/results_extra/regime_map.csv`, `regime_points.csv` |
-| Start years (Table 5, Figure 6; Tables S4, S6) | `scripts/run_m1.py`, `paper/code/make_extra_results.py` | `Data/results/m1_*.csv`, `paper/results_extra/protocol_m1.csv`, `m1_start_curves.csv`, `t2_yearly_*.csv` |
-| Verifier slots and the deadline (Table 6, Figure 7; Tables S5, S7) | `scripts/run_m2.py`, `paper/code/m2_deferred_and_breakeven.py` | `Data/results/m2_*.csv`, `paper/results_extra/m2_deferred.csv` |
+| Calibrated chains (Figure 2, Table 2; Tables S1, S2) | `scripts/build_trees.py` | `Data/trees/`, `Data/parameters/` |
+| Gain of each plant (Figure 3) | `scripts/run_m0.py` | `Data/results/m0_plans.csv` |
+| One-year results (Table 3; Table S8, Figures S1, S2) | `scripts/run_m0.py`, `paper/code/make_extra_results.py` | `Data/results/m0_*.csv`, `paper/results_extra/protocol_m0.csv`, `withhold_distance.csv` |
+| The Indian chain (Figure 4) | `paper/code/make_extra_results.py` | `paper/results_extra/protocol_m0.csv`, `m1_start_curves.csv` |
+| Start years (Table 4; Tables S4, S6, Figure S3) | `scripts/run_m1.py`, `paper/code/make_extra_results.py` | `Data/results/m1_*.csv`, `paper/results_extra/protocol_m1.csv`, `m1_start_curves.csv`, `t2_yearly_*.csv` |
+| Limited verifiers and the deadline (Table 5; Tables S5, S7, S9, Figure S4) | `scripts/run_m2.py`, `paper/code/m2_deferred_and_breakeven.py` | `Data/results/m2_*.csv`, `paper/results_extra/m2_deferred.csv` |
 | Break-even costs and volumes (Table S3) | `paper/code/m2_deferred_and_breakeven.py` | `paper/results_extra/breakeven.csv` |
-| Run times and larger random chains (Section 6.8; Table 8) | `paper/code/scalability.py` | `paper/results_extra/scal_*.csv` |
-| Scheduling rules against the optimum, which constraint binds (Section 6.8; Tables 7, 9; Table S9) | `paper/code/m2_rule_benchmark.py` | `paper/results_extra/m2_benchmark_exact.csv`, `m2_bench_large.csv`, `m2_binding_map.csv` |
+| Regime map (Figure S5) | `paper/code/regime_map.py` | `paper/results_extra/regime_map.csv`, `regime_points.csv` |
+| Run times and larger random chains (Section S7; Table S11) | `paper/code/scalability.py` | `paper/results_extra/scal_*.csv` |
+| Scheduling rules in random chains (Table 6; Tables S10, S12, S13) | `paper/code/m2_rule_benchmark.py` | `paper/results_extra/m2_benchmark_exact.csv`, `m2_bench_large.csv`, `m2_binding_map.csv` |
+
+Figure 1 is a drawing and Table 1 compares the literature, so neither has code.
 
 `paper/code/make_figures_tables.py` turns these files into the paper's tables and
 figures. Section, table and figure numbers refer to the paper and its online supplement.
